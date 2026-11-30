@@ -20,7 +20,7 @@ mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/movieDB')
 // Users кестесі
 const userSchema = new mongoose.Schema({
     username: { type: String, required: true, unique: true },
-    password: { type: String, required: true }
+    password: { type: String, required: true },
     favorites:[{type:mongoose.Schema.Types.ObjectId,ref:'Movie'}]
 });
 const User = mongoose.model('User', userSchema);
