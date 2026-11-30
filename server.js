@@ -30,7 +30,8 @@ const movieSchema = new mongoose.Schema({
     genre: { type: String, required: true },
     year: { type: Number, required: true },
     description: { type: String },
-    rating: { type: Number, default: 0 }
+    rating: { type: Number, default: 0 },
+    isFavorite: { type: Boolean, default: false }
 });
 const Movie = mongoose.model('Movie', movieSchema);
 

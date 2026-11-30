@@ -1,5 +1,5 @@
 const API_URL = '/api/movies';
-const AUTH_URL = '/api'; // Логин және тіркелу үшін
+const AUTH_URL = '/api';
 
 // ==========================================
 // 1. АУТЕНТИФИКАЦИЯ (КІРУ ЖӘНЕ ТІРКЕЛУ)
@@ -7,15 +7,14 @@ const AUTH_URL = '/api'; // Логин және тіркелу үшін
 
 function showAuthMessage(text, isError = false) {
     const msgBox = document.getElementById('auth-message');
+    if (!msgBox) return;
     msgBox.textContent = text;
     msgBox.className = isError ? 'error' : 'success';
 }
 
-// Тіркелу функциясы
 async function registerUser() {
     const username = document.getElementById('auth-username').value;
     const password = document.getElementById('auth-password').value;
-
     if (!username || !password) return showAuthMessage("Логин мен құпия сөзді толтырыңыз", true);
 
     const res = await fetch(`${AUTH_URL}/register`, {
@@ -23,20 +22,14 @@ async function registerUser() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password })
     });
-
     const data = await res.json();
-    if (res.ok) {
-        showAuthMessage(data.message); // "Сәтті тіркелдіңіз!"
-    } else {
-        showAuthMessage(data.error, true);
-    }
+    if (res.ok) showAuthMessage(data.message);
+    else showAuthMessage(data.error, true);
 }
 
-// Кіру функциясы
 async function loginUser() {
     const username = document.getElementById('auth-username').value;
     const password = document.getElementById('auth-password').value;
-
     if (!username || !password) return showAuthMessage("Логин мен құпия сөзді толтырыңыз", true);
 
     const res = await fetch(`${AUTH_URL}/login`, {
@@ -44,30 +37,26 @@ async function loginUser() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password })
     });
-
     const data = await res.json();
     if (res.ok) {
-        // Сәтті кіргенде, негізгі сайтты ашып, логинді сақтаймыз
         localStorage.setItem('currentUser', username); 
         checkAuth(); 
     } else {
-        showAuthMessage(data.error, true); // "Құпия сөз қате"
+        showAuthMessage(data.error, true);
     }
 }
 
-// Шығу функциясы
 function logoutUser() {
     localStorage.removeItem('currentUser');
     checkAuth();
 }
 
-// Пайдаланушының кіргенін тексеру
 function checkAuth() {
     const user = localStorage.getItem('currentUser');
     if (user) {
         document.getElementById('auth-section').classList.add('hidden');
         document.getElementById('main-app').classList.remove('hidden');
-        loadMovies(); // Фильмдерді жүктеу
+        loadMovies(); 
     } else {
         document.getElementById('auth-section').classList.remove('hidden');
         document.getElementById('main-app').classList.add('hidden');
@@ -75,12 +64,13 @@ function checkAuth() {
 }
 
 // ==========================================
-// 2. ФИЛЬМДЕРМЕН ЖҰМЫС (CRUD)
+// 2. ФИЛЬМДЕРМЕН ЖҰМЫС (CRUD + FAVORITES)
 // ==========================================
 
 const messageBox = document.getElementById('message-box');
 
 function showMessage(text, isError = false) {
+    if (!messageBox) return;
     messageBox.textContent = text;
     messageBox.className = isError ? 'error' : 'success';
     messageBox.classList.remove('hidden');
@@ -89,18 +79,30 @@ function showMessage(text, isError = false) {
 
 let editingMovieId = null;
 
-// Фильмдерді жүктеу
+// Фильмдерді жүктеу және екі тізімге бөлу
 async function loadMovies() {
     const res = await fetch(API_URL);
     const movies = await res.json();
+    
     const list = document.getElementById('movie-list');
+    const favList = document.getElementById('favorites-list');
+    
     list.innerHTML = '';
+    if (favList) favList.innerHTML = '';
 
     movies.forEach(movie => {
         const div = document.createElement('div');
         div.className = 'movie-card';
+        
+        // Жүрекше белгісі (сүйікті болса қызыл, болмаса ақ)
+        const heartIcon = movie.isFavorite ? '❤️' : '🤍';
+        const heartColor = movie.isFavorite ? '#ff4d4d' : '#fff';
+
         div.innerHTML = `
-            <h3>${movie.title} (${movie.year})</h3>
+            <div style="display: flex; justify-content: space-between;">
+                <h3>${movie.title} (${movie.year})</h3>
+                <button onclick="toggleFavorite('${movie._id}', ${movie.isFavorite})" style="background: none; border: none; font-size: 24px; cursor: pointer; padding: 0;">${heartIcon}</button>
+            </div>
             <p><strong>Жанры:</strong> ${movie.genre}</p>
             <p><strong>Рейтинг:</strong> ⭐ ${movie.rating || 0}/10</p>
             <p>${movie.description || ''}</p>
@@ -109,14 +111,36 @@ async function loadMovies() {
                 <button class="delete-btn" onclick="deleteMovie('${movie._id}')">Өшіру</button>
             </div>
         `;
+        
+        // Егер сүйікті болса, сүйіктілер тізіміне қосамыз
+        if (movie.isFavorite && favList) {
+            const favDiv = div.cloneNode(true);
+            favList.appendChild(favDiv);
+        }
+        
         list.appendChild(div);
     });
+}
+
+// Сүйіктілерге қосу/өшіру функциясы
+async function toggleFavorite(id, currentStatus) {
+    const res = await fetch(`${API_URL}/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isFavorite: !currentStatus })
+    });
+    
+    if (res.ok) {
+        loadMovies(); // Тізімді жаңарту
+    } else {
+        showMessage("Қате кетті", true);
+    }
 }
 
 // Іздеу
 document.getElementById('search-input').addEventListener('input', (e) => {
     const searchText = e.target.value.toLowerCase();
-    const cards = document.querySelectorAll('.movie-card');
+    const cards = document.querySelectorAll('#movie-list .movie-card');
     cards.forEach(card => {
         const title = card.querySelector('h3').textContent.toLowerCase();
         card.style.display = title.includes(searchText) ? 'block' : 'none';
