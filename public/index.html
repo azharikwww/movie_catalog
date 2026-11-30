@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Фильмдер Каталогы</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- 1. ТІРКЕЛУ/КІРУ БӨЛІМІ -->
+    <div id="auth-section" class="auth-container">
+        <h1>🎬 Фильмдер Каталогы</h1>
+        
+        <div id="auth-message" class="hidden"></div>
+
+        <div class="auth-form">
+            <h2>Жүйеге кіру</h2>
+            <input type="text" id="auth-username" placeholder="Логин" required>
+            <input type="password" id="auth-password" placeholder="Құпия сөз" required>
+            
+            <button onclick="loginUser()">Кіру (Login)</button>
+            <button onclick="registerUser()" class="register-btn">Тіркелу (Register)</button>
+        </div>
+    </div>
+
+    <!-- 2. НЕГІЗГІ САЙТ (Әзірге жасырын) -->
+    <div id="main-app" class="hidden">
+        <header>
+            <h1>🎬 Фильмдер Каталогы</h1>
+            <button onclick="logoutUser()" class="logout-btn">Шығу</button>
+        </header>
+
+        <div id="message-box" class="hidden"></div>
+
+        <main>
+            <!-- Форма -->
+            <section class="add-movie-section">
+                <h2>Жаңа фильм қосу</h2>
+                <form id="movie-form">
+                    <input type="text" id="title" placeholder="Фильм атауы" required>
+                    <input type="text" id="genre" placeholder="Жанры" required>
+                    <input type="number" id="year" placeholder="Шыққан жылы" required>
+                    <input type="number" id="rating" placeholder="Рейтинг (1-10)">
+                    <textarea id="description" placeholder="Сипаттамасы"></textarea>
+                    <button type="submit">Сақтау (POST)</button>
+                </form>
+            </section>
+
+            <!-- Іздеу және тізім -->
+            <section class="movie-list-section">
+                <h2>Фильмдер тізімі</h2>
+                
+                <!-- Іздеу жолағы -->
+                <div style="margin-bottom: 20px;">
+                    <input type="text" id="search-input" placeholder="Фильм атын іздеу..." style="width: 100%; padding: 10px; background: #333; border: 1px solid #444; color: white; border-radius: 5px;">
+                </div>
+
+                <div id="movie-list" class="movie-grid">
+                    <!-- Фильмдер осында JS арқылы шығады -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
