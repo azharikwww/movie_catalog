@@ -20,8 +20,7 @@ mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/movieDB')
 // Users кестесі
 const userSchema = new mongoose.Schema({
     username: { type: String, required: true, unique: true },
-    password: { type: String, required: true },
-    favorites:[{type:mongoose.Schema.Types.ObjectId,ref:'Movie'}]
+    password: { type: String, required: true }
 });
 const User = mongoose.model('User', userSchema);
 
@@ -66,38 +65,27 @@ app.post('/api/login', async (req, res) => {
 });
 
 // 4. CRUD ОПЕРАЦИЯЛАРЫ (Фильмдер үшін)
-// Пайдаланушының сүйікті фильмдерін алу
-app.get('/api/favorites/:userId', async (req, res) => {
+app.get('/api/movies', async (req, res) => {
     try {
-        const user = await User.findById(req.params.userId).populate('favorites');
-        if (!user) return res.status(404).json({ error: "Пайдаланушы табылмады" });
-        res.json(user.favorites);
+        const movies = await Movie.find();
+        res.json(movies);
     } catch (err) {
-        res.status(500).json({ error: "Қате кетті" });
+        res.status(500).json({ error: "Деректерді алу қатесі" });
     }
 });
 
-// Фильмді сүйіктілерге қосу/өшіру
-app.post('/api/favorites/toggle', async (req, res) => {
+app.post('/api/movies', async (req, res) => {
     try {
-        const { userId, movieId } = req.body;
-        const user = await User.findById(userId);
-        if (!user) return res.status(404).json({ error: "Пайдаланушы табылмады" });
-
-        const index = user.favorites.indexOf(movieId);
-        if (index === -1) {
-            user.favorites.push(movieId); // Қосу
-        } else {
-            user.favorites.splice(index, 1); // Өшіру
-        }
+        const { title, genre, year, description, rating } = req.body;
+        if (!title || !genre || !year) return res.status(400).json({ error: "Міндетті өрістерді толтырыңыз" });
         
-        await user.save();
-        res.json({ message: "Сәтті өзгертілді!" });
+        const newMovie = new Movie({ title, genre, year, description, rating });
+        await newMovie.save();
+        res.status(201).json({ message: "Фильм сәтті сақталды!", movie: newMovie });
     } catch (err) {
-        res.status(500).json({ error: "Қате кетті" });
+        res.status(500).json({ error: "Сақтау кезінде қате кетті" });
     }
 });
-
 
 app.put('/api/movies/:id', async (req, res) => {
     try {

@@ -40,14 +40,14 @@ async function loginUser() {
     const data = await res.json();
     if (res.ok) {
         localStorage.setItem('currentUser', username); 
-        localStorage.setItem('userId',data.userId);
         checkAuth(); 
-    } 
+    } else {
+        showAuthMessage(data.error, true);
+    }
 }
 
 function logoutUser() {
     localStorage.removeItem('currentUser');
-    localStorage.removeItem('userId');
     checkAuth();
 }
 
@@ -64,7 +64,7 @@ function checkAuth() {
 }
 
 // ==========================================
-// 2. ФИЛЬМДЕРМЕН ЖҰМЫС (CRUD + FAVORITES)
+// 2. ФИЛЬМДЕРМЕН ЖҰМЫС (CRUD)
 // ==========================================
 
 const messageBox = document.getElementById('message-box');
@@ -79,38 +79,20 @@ function showMessage(text, isError = false) {
 
 let editingMovieId = null;
 
-// Фильмдерді жүктеу және екі тізімге бөлу
+// Фильмдерді жүктеу
 async function loadMovies() {
-    const userId = localStorage.getItem('userId');
     const res = await fetch(API_URL);
     const movies = await res.json();
     
-    // Сүйіктілерді жүктеу
-    let favorites = [];
-    if (userId) {
-        const favRes = await fetch(`${AUTH_URL}/favorites/${userId}`);
-        if (favRes.ok) favorites = await favRes.json();
-    }
-    const favIds = favorites.map(f => f._id);
-
     const list = document.getElementById('movie-list');
-    const favList = document.getElementById('favorites-list');
-    
     list.innerHTML = '';
-    if (favList) favList.innerHTML = '';
 
     movies.forEach(movie => {
         const div = document.createElement('div');
         div.className = 'movie-card';
         
-        const isFav = favIds.includes(movie._id);
-        const heartIcon = isFav ? '❤️' : '🤍';
-
         div.innerHTML = `
-            <div style="display: flex; justify-content: space-between;">
-                <h3>${movie.title} (${movie.year})</h3>
-                <button onclick="toggleFavorite('${movie._id}')" style="background: none; border: none; font-size: 24px; cursor: pointer; padding: 0;">${heartIcon}</button>
-            </div>
+            <h3>${movie.title} (${movie.year})</h3>
             <p><strong>Жанры:</strong> ${movie.genre}</p>
             <p><strong>Рейтинг:</strong> ⭐ ${movie.rating || 0}/10</p>
             <p>${movie.description || ''}</p>
@@ -119,38 +101,14 @@ async function loadMovies() {
                 <button class="delete-btn" onclick="deleteMovie('${movie._id}')">Өшіру</button>
             </div>
         `;
-        
-        if (isFav && favList) {
-            const favDiv = div.cloneNode(true);
-            favList.appendChild(favDiv);
-        }
-        
         list.appendChild(div);
     });
 }
 
-// Сүйіктілерге қосу/өшіру функциясы
-async function toggleFavorite(movieId) {
-    const userId = localStorage.getItem('userId');
-    if (!userId) return;
-
-    const res = await fetch(`${AUTH_URL}/favorites/toggle`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId, movieId })
-    });
-    
-    if (res.ok) {
-        loadMovies(); // Тізімді жаңарту
-    } else {
-        showMessage("Қате кетті", true);
-    }
-}
-
-// Іздеу
+// Іздеу функциясы
 document.getElementById('search-input').addEventListener('input', (e) => {
     const searchText = e.target.value.toLowerCase();
-    const cards = document.querySelectorAll('#movie-list .movie-card');
+    const cards = document.querySelectorAll('.movie-card');
     cards.forEach(card => {
         const title = card.querySelector('h3').textContent.toLowerCase();
         card.style.display = title.includes(searchText) ? 'block' : 'none';
