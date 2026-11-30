@@ -40,14 +40,14 @@ async function loginUser() {
     const data = await res.json();
     if (res.ok) {
         localStorage.setItem('currentUser', username); 
+        localStorage.setItem('userId',data.userId);
         checkAuth(); 
-    } else {
-        showAuthMessage(data.error, true);
-    }
+    } 
 }
 
 function logoutUser() {
     localStorage.removeItem('currentUser');
+    localStorage.removeItem('userId');
     checkAuth();
 }
 
@@ -81,9 +81,18 @@ let editingMovieId = null;
 
 // Фильмдерді жүктеу және екі тізімге бөлу
 async function loadMovies() {
+    const userId = localStorage.getItem('userId');
     const res = await fetch(API_URL);
     const movies = await res.json();
     
+    // Сүйіктілерді жүктеу
+    let favorites = [];
+    if (userId) {
+        const favRes = await fetch(`${AUTH_URL}/favorites/${userId}`);
+        if (favRes.ok) favorites = await favRes.json();
+    }
+    const favIds = favorites.map(f => f._id);
+
     const list = document.getElementById('movie-list');
     const favList = document.getElementById('favorites-list');
     
@@ -94,14 +103,13 @@ async function loadMovies() {
         const div = document.createElement('div');
         div.className = 'movie-card';
         
-        // Жүрекше белгісі (сүйікті болса қызыл, болмаса ақ)
-        const heartIcon = movie.isFavorite ? '❤️' : '🤍';
-        const heartColor = movie.isFavorite ? '#ff4d4d' : '#fff';
+        const isFav = favIds.includes(movie._id);
+        const heartIcon = isFav ? '❤️' : '🤍';
 
         div.innerHTML = `
             <div style="display: flex; justify-content: space-between;">
                 <h3>${movie.title} (${movie.year})</h3>
-                <button onclick="toggleFavorite('${movie._id}', ${movie.isFavorite})" style="background: none; border: none; font-size: 24px; cursor: pointer; padding: 0;">${heartIcon}</button>
+                <button onclick="toggleFavorite('${movie._id}')" style="background: none; border: none; font-size: 24px; cursor: pointer; padding: 0;">${heartIcon}</button>
             </div>
             <p><strong>Жанры:</strong> ${movie.genre}</p>
             <p><strong>Рейтинг:</strong> ⭐ ${movie.rating || 0}/10</p>
@@ -112,8 +120,7 @@ async function loadMovies() {
             </div>
         `;
         
-        // Егер сүйікті болса, сүйіктілер тізіміне қосамыз
-        if (movie.isFavorite && favList) {
+        if (isFav && favList) {
             const favDiv = div.cloneNode(true);
             favList.appendChild(favDiv);
         }
@@ -123,11 +130,14 @@ async function loadMovies() {
 }
 
 // Сүйіктілерге қосу/өшіру функциясы
-async function toggleFavorite(id, currentStatus) {
-    const res = await fetch(`${API_URL}/${id}`, {
-        method: 'PUT',
+async function toggleFavorite(movieId) {
+    const userId = localStorage.getItem('userId');
+    if (!userId) return;
+
+    const res = await fetch(`${AUTH_URL}/favorites/toggle`, {
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ isFavorite: !currentStatus })
+        body: JSON.stringify({ userId, movieId })
     });
     
     if (res.ok) {
