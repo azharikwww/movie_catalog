@@ -272,6 +272,38 @@ form button:hover { background-color: #f40612; }
     margin-bottom: 15px;
     text-align: center;
 }
+/* Фильмдер тізімінің тақырыбы мен іздеу жолағын бір қатарға қою */
+.list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap; /* Кішкентай экрандарда астына түсуі үшін */
+    gap: 15px;
+}
+
+.list-header h2 {
+    margin-bottom: 0; /* Бұрынғы margin-ды алып тастаймыз */
+    color: #fff;
+    font-size: 22px;
+}
+
+/* Іздеу жолағын оң жаққа қою */
+#search-input {
+    width: 300px; /* Іздеу жолағының ені */
+    padding: 10px 15px;
+    background-color: #333;
+    border: 1px solid #444;
+    border-radius: 20px; /* Дөңгелектелген пішін */
+    color: white;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.3s;
+}
+
+#search-input:focus {
+    border-color: #e50914; /* Басылғанда қызыл жиек */
+}
 
 /* Телефонға бейімдеу (Мобильная версия) */
 @media (max-width: 768px) {
@@ -295,5 +327,14 @@ form button:hover { background-color: #f40612; }
 
     .movie-grid {
         grid-template-columns: 1fr;
+    }
+
+    .list-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    #search-input {
+        width: 100%; /* Телефонда толық енді алады */
     }
 }
