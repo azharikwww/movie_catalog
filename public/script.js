@@ -64,7 +64,7 @@ function checkAuth() {
 }
 
 // ==========================================
-// 2. ФИЛЬМДЕРМЕН ЖҰМЫС (CRUD)
+// 2. ФИЛЬМДЕРМЕН ЖҰМЫС (CRUD + FAVORITES)
 // ==========================================
 
 const messageBox = document.getElementById('message-box');
@@ -79,20 +79,36 @@ function showMessage(text, isError = false) {
 
 let editingMovieId = null;
 
-// Фильмдерді жүктеу
+// Браузерден сүйіктілерді алу
+function getFavorites() {
+    const favs = localStorage.getItem('my_favorites');
+    return favs ? JSON.parse(favs) : [];
+}
+
+// Фильмдерді жүктеу және бөлу
 async function loadMovies() {
     const res = await fetch(API_URL);
     const movies = await res.json();
+    const favIds = getFavorites();
     
     const list = document.getElementById('movie-list');
+    const favList = document.getElementById('favorites-list');
+    
     list.innerHTML = '';
+    if (favList) favList.innerHTML = '';
 
     movies.forEach(movie => {
         const div = document.createElement('div');
         div.className = 'movie-card';
         
+        const isFav = favIds.includes(movie._id);
+        const heartIcon = isFav ? '❤️' : '🤍';
+
         div.innerHTML = `
-            <h3>${movie.title} (${movie.year})</h3>
+            <div style="display: flex; justify-content: space-between;">
+                <h3>${movie.title} (${movie.year})</h3>
+                <button onclick="toggleFavorite('${movie._id}')" style="background: none; border: none; font-size: 24px; cursor: pointer; padding: 0;">${heartIcon}</button>
+            </div>
             <p><strong>Жанры:</strong> ${movie.genre}</p>
             <p><strong>Рейтинг:</strong> ⭐ ${movie.rating || 0}/10</p>
             <p>${movie.description || ''}</p>
@@ -101,14 +117,33 @@ async function loadMovies() {
                 <button class="delete-btn" onclick="deleteMovie('${movie._id}')">Өшіру</button>
             </div>
         `;
+        
+        // Сүйікті болса, жоғарыдағы тізімге қосамыз
+        if (isFav && favList) {
+            const favDiv = div.cloneNode(true);
+            favList.appendChild(favDiv);
+        }
+        
         list.appendChild(div);
     });
 }
 
-// Іздеу функциясы
+// Сүйіктілерге қосу/өшіру
+function toggleFavorite(id) {
+    let favs = getFavorites();
+    if (favs.includes(id)) {
+        favs = favs.filter(favId => favId !== id); // Өшіру
+    } else {
+        favs.push(id); // Қосу
+    }
+    localStorage.setItem('my_favorites', JSON.stringify(favs));
+    loadMovies(); // Тізімді қайта жүктеу
+}
+
+// Іздеу
 document.getElementById('search-input').addEventListener('input', (e) => {
     const searchText = e.target.value.toLowerCase();
-    const cards = document.querySelectorAll('.movie-card');
+    const cards = document.querySelectorAll('#movie-list .movie-card');
     cards.forEach(card => {
         const title = card.querySelector('h3').textContent.toLowerCase();
         card.style.display = title.includes(searchText) ? 'block' : 'none';
@@ -173,6 +208,14 @@ async function deleteMovie(id) {
     const data = await res.json();
     if (res.ok) {
         showMessage(data.message);
+        
+        // Егер өшірілген фильм сүйіктілерде болса, оны да өшіреміз
+        let favs = getFavorites();
+        if (favs.includes(id)) {
+            favs = favs.filter(favId => favId !== id);
+            localStorage.setItem('my_favorites', JSON.stringify(favs));
+        }
+        
         loadMovies();
     }
 }
