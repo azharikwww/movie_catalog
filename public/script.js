@@ -46,23 +46,43 @@ async function loginUser() {
     }
 }
 
-// Жанрларды жүктеп, чекбокс жасау
+// Жанрларды жүктеп, тізім жасау
 async function loadGenres() {
     const res = await fetch('/api/genres');
     const genres = await res.json();
-    const container = document.getElementById('genre-checkboxes');
+    const container = document.getElementById('genre-options');
     if (!container) return;
     
     container.innerHTML = '';
     genres.forEach(genre => {
-        const label = document.createElement('label');
-        label.style.display = 'flex';
-        label.style.alignItems = 'center';
-        label.style.gap = '5px';
-        label.style.cursor = 'pointer';
-        label.innerHTML = `<input type="checkbox" value="${genre.name}" class="genre-cb"> ${genre.name}`;
-        container.appendChild(label);
+        const div = document.createElement('div');
+        div.className = 'option-item';
+        div.innerHTML = `<input type="checkbox" value="${genre.name}" class="genre-cb" onchange="updateGenreLabel()"> ${genre.name}`;
+        container.appendChild(div);
     });
+}
+
+// Тізімді ашу/жабу
+function toggleGenreDropdown() {
+    document.getElementById('genre-options').classList.toggle('show');
+}
+
+// Таңдалған жанрлардың атын көрсету
+function updateGenreLabel() {
+    const selected = Array.from(document.querySelectorAll('.genre-cb:checked')).map(cb => cb.value);
+    const label = document.getElementById('genre-label');
+    if (selected.length === 0) {
+        label.textContent = "Жанрды таңдаңыз...";
+    } else {
+        label.textContent = selected.join(", ");
+    }
+}
+
+// Сайттың басқа жерін басқанда тізімді жабу
+window.onclick = function(event) {
+    if (!event.target.closest('.custom-select-wrapper')) {
+        document.getElementById('genre-options').classList.remove('show');
+    }
 }
 
 function logoutUser() {
@@ -134,6 +154,14 @@ async function loadMovies() {
             <div class="actions">
                 <button class="edit-btn" onclick="editMovie('${movie._id}', '${movie.title}', '${movie.genre}', '${movie.year}', '${movie.rating}', '${movie.description || ''}')">Өзгерту</button>
                 <button class="delete-btn" onclick="deleteMovie('${movie._id}')">Өшіру</button>
+            </div>
+
+            // ... (жоғарыдағы кодтар)
+            <div class="actions">
+                <button class="edit-btn" onclick="editMovie('${movie._id}', '${movie.title}', '${movie.genre}', '${movie.year}', '${movie.rating}', '${movie.description || ''}')">Өзгерту</button>
+                <button class="delete-btn" onclick="deleteMovie('${movie._id}')">Өшіру</button>
+                <!-- ОСЫ ЖАҢА БАТЫРМАНЫ ҚОСЫҢЫЗ -->
+                <button style="background-color: #17a2b8; color: white;" onclick="addReview('${movie._id}')">Пікір қалдыру</button>
             </div>
         `;
         
@@ -239,6 +267,27 @@ async function deleteMovie(id) {
         }
         
         loadMovies();
+    }
+}
+
+// Пікір қалдыру функциясы
+async function addReview(movieId) {
+    const author = prompt("Атыңызды жазыңыз:");
+    if (!author) return;
+    
+    const text = prompt("Пікіріңізді жазыңыз:");
+    if (!text) return;
+
+    const res = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ movie_id: movieId, author: author, text: text, rating: 5 })
+    });
+
+    if (res.ok) {
+        alert("Пікіріңіз сәтті қосылды!");
+    } else {
+        alert("Қате кетті!");
     }
 }
 

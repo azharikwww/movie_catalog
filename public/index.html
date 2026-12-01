@@ -39,13 +39,16 @@
                 <h2>Жаңа фильм қосу</h2>
                 <form id="movie-form">
                     <input type="text" id="title" placeholder="Фильм атауы" required>
-                    <!-- Жанрларды таңдау (Чекбокстар) -->
-                    <div style="margin-bottom: 15px;">
-                        <label style="display: block; margin-bottom: 5px; color: #ccc;">Жанрларды таңдаңыз:</label>
-                        <div id="genre-checkboxes" style="display: flex; flex-wrap: wrap; gap: 10px;">
-                            <!-- Чекбокстар JS арқылы осында шығады -->
-                            </div>
+                    <!-- Жанрларды таңдау (Dropdown) -->
+                     <div class="custom-select-wrapper" style="margin-bottom: 15px;">
+                        <div class="custom-select" id="genre-select" onclick="toggleGenreDropdown()">
+                            <span id="genre-label">Жанрды таңдаңыз...</span>
+                            <span class="arrow">▼</span>
                         </div>
+                        <div class="custom-options" id="genre-options">
+
+                        </div>
+                    </div>
                     <input type="number" id="year" placeholder="Шыққан жылы" required>
                     <input type="number" id="rating" placeholder="Рейтинг (1-10)">
                     <textarea id="description" placeholder="Сипаттамасы"></textarea>
