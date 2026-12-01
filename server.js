@@ -27,12 +27,27 @@ const User = mongoose.model('User', userSchema);
 // Movies кестесі
 const movieSchema = new mongoose.Schema({
     title: { type: String, required: true },
-    genre: { type: String, required: true },
+    genre: [{ type: String }],
     year: { type: Number, required: true },
     description: { type: String },
     rating: { type: Number, default: 0 }
 });
 const Movie = mongoose.model('Movie', movieSchema);
+// Genres кестесі
+const genreSchema = new mongoose.Schema({
+    name: { type: String, required: true, unique: true }
+});
+const Genre = mongoose.model('Genre', genreSchema);
+
+// Reviews кестесі (Пікірлер)
+const reviewSchema = new mongoose.Schema({
+    movie_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Movie', required: true }, // Байланыс
+    author: { type: String, required: true },
+    text: { type: String, required: true },
+    rating: { type: Number, default: 0 },
+    createdAt: { type: Date, default: Date.now }
+});
+const Review = mongoose.model('Review', reviewSchema);
 
 // 3. АУТЕНТИФИКАЦИЯ (Тіркелу және Кіру)
 app.post('/api/register', async (req, res) => {
@@ -84,6 +99,49 @@ app.post('/api/movies', async (req, res) => {
         res.status(201).json({ message: "Фильм сәтті сақталды!", movie: newMovie });
     } catch (err) {
         res.status(500).json({ error: "Сақтау кезінде қате кетті" });
+    }
+});
+
+// Барлық жанрларды алу (Чекбокс үшін)
+app.get('/api/genres', async (req, res) => {
+    try {
+        const genres = await Genre.find();
+        res.json(genres);
+    } catch (err) {
+        res.status(500).json({ error: "Жанрларды алу қатесі" });
+    }
+});
+
+// Жаңа жанр қосу (Тесттік деректер үшін)
+app.post('/api/genres', async (req, res) => {
+    try {
+        const newGenre = new Genre({ name: req.body.name });
+        await newGenre.save();
+        res.status(201).json(newGenre);
+    } catch (err) {
+        res.status(500).json({ error: "Жанр қосу қатесі" });
+    }
+});
+
+// Фильмге пікір қосу
+app.post('/api/reviews', async (req, res) => {
+    try {
+        const { movie_id, author, text, rating } = req.body;
+        const newReview = new Review({ movie_id, author, text, rating });
+        await newReview.save();
+        res.status(201).json({ message: "Пікір сәтті қосылды!" });
+    } catch (err) {
+        res.status(500).json({ error: "Пікір қосу қатесі" });
+    }
+});
+
+// Белгілі бір фильмнің пікірлерін алу
+app.get('/api/reviews/:movie_id', async (req, res) => {
+    try {
+        const reviews = await Review.find({ movie_id: req.params.movie_id });
+        res.json(reviews);
+    } catch (err) {
+        res.status(500).json({ error: "Пікірлерді алу қатесі" });
     }
 });
 

@@ -46,6 +46,25 @@ async function loginUser() {
     }
 }
 
+// Жанрларды жүктеп, чекбокс жасау
+async function loadGenres() {
+    const res = await fetch('/api/genres');
+    const genres = await res.json();
+    const container = document.getElementById('genre-checkboxes');
+    if (!container) return;
+    
+    container.innerHTML = '';
+    genres.forEach(genre => {
+        const label = document.createElement('label');
+        label.style.display = 'flex';
+        label.style.alignItems = 'center';
+        label.style.gap = '5px';
+        label.style.cursor = 'pointer';
+        label.innerHTML = `<input type="checkbox" value="${genre.name}" class="genre-cb"> ${genre.name}`;
+        container.appendChild(label);
+    });
+}
+
 function logoutUser() {
     localStorage.removeItem('currentUser');
     checkAuth();
@@ -167,9 +186,12 @@ function editMovie(id, title, genre, year, rating, description) {
 document.getElementById('movie-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     
+    // Таңдалған жанрларды жинау
+    const selectedGenres = Array.from(document.querySelectorAll('.genre-cb:checked')).map(cb => cb.value);
+
     const movieData = {
         title: document.getElementById('title').value,
-        genre: document.getElementById('genre').value,
+        genre: selectedGenres, // Массив түрінде жібереміз
         year: document.getElementById('year').value,
         rating: document.getElementById('rating').value || 0,
         description: document.getElementById('description').value
@@ -222,3 +244,4 @@ async function deleteMovie(id) {
 
 // Бет жүктелгенде бірінші тексеру
 checkAuth();
+loadGenres();
