@@ -154,12 +154,6 @@ async function loadMovies() {
             <div class="actions">
                 <button class="edit-btn" onclick="editMovie('${movie._id}', '${movie.title}', '${movie.genre}', '${movie.year}', '${movie.rating}', '${movie.description || ''}')">Өзгерту</button>
                 <button class="delete-btn" onclick="deleteMovie('${movie._id}')">Өшіру</button>
-            </div>
-
-            // ... (жоғарыдағы кодтар)
-            <div class="actions">
-                <button class="edit-btn" onclick="editMovie('${movie._id}', '${movie.title}', '${movie.genre}', '${movie.year}', '${movie.rating}', '${movie.description || ''}')">Өзгерту</button>
-                <button class="delete-btn" onclick="deleteMovie('${movie._id}')">Өшіру</button>
                 <!-- ОСЫ ЖАҢА БАТЫРМАНЫ ҚОСЫҢЫЗ -->
                 <button style="background-color: #17a2b8; color: white;" onclick="addReview('${movie._id}')">Пікір қалдыру</button>
             </div>
