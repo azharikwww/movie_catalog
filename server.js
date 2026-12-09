@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const cors = require('cors');
 const path = require('path');
+const { type } = require('os');
 
 const app = express();
 app.use(express.json());
@@ -17,6 +18,7 @@ mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/movieDB')
 const userSchema = new mongoose.Schema({
     username: { type: String, required: true, unique: true },
     password: { type: String, required: true }
+    role: {type: String, default:'user'}
 });
 const User = mongoose.model('User', userSchema);
 
@@ -45,12 +47,19 @@ const Review = mongoose.model('Review', reviewSchema);
 
 app.post('/api/register', async (req, res) => {
     try {
-        const { username, password } = req.body;
+        const { username, password, adminCode } = req.body; // adminCode-ты қосамыз
         if (!username || !password) return res.status(400).json({ error: "Бос өрістерді толтырыңыз" });
+
+        let role = 'user';
+        if (adminCode === 'SUPERADMIN2026') {
+            role = 'admin';
+        }
+
         const hashedPassword = await bcrypt.hash(password, 10);
-        const newUser = new User({ username, password: hashedPassword });
+        const newUser = new User({ username, password: hashedPassword, role });
         await newUser.save();
-        res.status(201).json({ message: "Сәтті тіркелдіңіз!" });
+        
+        res.status(201).json({ message: `Сәтті тіркелдіңіз! Сіздің рөліңіз: ${role}` });
     } catch (err) {
         res.status(500).json({ error: "Бұл логин бос емес немесе сервер қатесі" });
     }

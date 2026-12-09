@@ -11,16 +11,21 @@ function showAuthMessage(text, isError = false) {
 async function registerUser() {
     const username = document.getElementById('auth-username').value;
     const password = document.getElementById('auth-password').value;
+    const adminCode = document.getElementById('auth-admin-code').value;
+
     if (!username || !password) return showAuthMessage("Логин мен құпия сөзді толтырыңыз", true);
 
     const res = await fetch(`${AUTH_URL}/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password })
+        body: JSON.stringify({ username, password adminCode})
     });
     const data = await res.json();
-    if (res.ok) showAuthMessage(data.message);
-    else showAuthMessage(data.error, true);
+
+    if (res.ok){ showAuthMessage(data.message);
+        document.getElementById('auth-admin-code').value='';
+    }
+    else {showAuthMessage(data.error, true);}
 }
 
 async function loginUser() {
