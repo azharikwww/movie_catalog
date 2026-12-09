@@ -1,6 +1,9 @@
 const API_URL = '/api/movies';
 const AUTH_URL = '/api';
 
+// ==========================================
+// 1. АУТЕНТИФИКАЦИЯ (КІРУ ЖӘНЕ ТІРКЕЛУ)
+// ==========================================
 
 function showAuthMessage(text, isError = false) {
     const msgBox = document.getElementById('auth-message');
@@ -8,7 +11,6 @@ function showAuthMessage(text, isError = false) {
     msgBox.textContent = text;
     msgBox.className = isError ? 'error' : 'success';
     msgBox.classList.remove('hidden');
-    
     setTimeout(() => msgBox.classList.add('hidden'), 3000);
 }
 
@@ -29,7 +31,7 @@ async function registerUser() {
     
     if (res.ok) {
         showAuthMessage(data.message);
-        if (adminCodeInput) adminCodeInput.value = ''; 
+        if (adminCodeInput) adminCodeInput.value = '';
     } else {
         showAuthMessage(data.error, true);
     }
@@ -69,7 +71,7 @@ function checkAuth() {
         document.getElementById('auth-section').classList.add('hidden');
         document.getElementById('main-app').classList.remove('hidden');
         
-        
+        // Форма тек АДМИНГЕ көрінеді
         const adminPanel = document.getElementById('admin-panel');
         if (role === 'admin') {
             if(adminPanel) adminPanel.classList.remove('hidden');
@@ -85,6 +87,9 @@ function checkAuth() {
     }
 }
 
+// ==========================================
+// 2. ФИЛЬМДЕРМЕН ЖҰМЫС (CRUD + FAVORITES)
+// ==========================================
 
 const messageBox = document.getElementById('message-box');
 
@@ -102,6 +107,8 @@ function getFavorites() {
     const favs = localStorage.getItem('my_favorites');
     return favs ? JSON.parse(favs) : [];
 }
+
+// Фильмдерді жүктеу
 async function loadMovies() {
     const role = localStorage.getItem('userRole');
     const res = await fetch(API_URL);
@@ -121,10 +128,18 @@ async function loadMovies() {
         const isFav = favIds.includes(movie._id);
         const heartIcon = isFav ? '❤️' : '🤍';
 
-        const adminButtons = role === 'admin' ? `
-            <button class="edit-btn" onclick="editMovie('${movie._id}', '${movie.title}', '${movie.genre}', '${movie.year}', '${movie.rating}', '${movie.description || ''}')">Өзгерту</button>
-            <button class="delete-btn" onclick="deleteMovie('${movie._id}')">Өшіру</button>
-        ` : '';
+        // Барлығына ортақ «Пікір қалдыру» батырмасы
+        let actionButtons = `
+            <button style="background-color: #17a2b8; color: white;" onclick="addReview('${movie._id}')">Пікір қалдыру</button>
+        `;
+
+        // Егер АДМИН болса, қосымша «Өзгерту» және «Өшіру» батырмаларын қосамыз
+        if (role === 'admin') {
+            actionButtons += `
+                <button class="edit-btn" onclick="editMovie('${movie._id}', '${movie.title}', '${movie.genre}', '${movie.year}', '${movie.rating}', '${movie.description || ''}')">Өзгерту</button>
+                <button class="delete-btn" onclick="deleteMovie('${movie._id}')">Өшіру</button>
+            `;
+        }
 
         div.innerHTML = `
             <div style="display: flex; justify-content: space-between;">
@@ -134,10 +149,11 @@ async function loadMovies() {
             <p><strong>Жанры:</strong> ${movie.genre}</p>
             <p><strong>Рейтинг:</strong> ⭐ ${movie.rating || 0}/10</p>
             <p>${movie.description || ''}</p>
+            
             <div class="actions">
-                ${adminButtons}
-                <button style="background-color: #17a2b8; color: white;" onclick="addReview('${movie._id}')">Пікір қалдыру</button>
+                ${actionButtons}
             </div>
+            
             <div class="reviews-section" id="reviews-${movie._id}">
                 <h4>Пікірлер:</h4>
                 <div class="reviews-list"></div>
@@ -152,10 +168,9 @@ async function loadMovies() {
         list.appendChild(div);
     });
     
-    loadReviews(); // Пікірлерді жүктеу
+    loadReviews();
 }
 
-// Сүйіктілерге қосу/өшіру
 function toggleFavorite(id) {
     let favs = getFavorites();
     if (favs.includes(id)) {
@@ -167,7 +182,6 @@ function toggleFavorite(id) {
     loadMovies();
 }
 
-// Іздеу
 document.getElementById('search-input')?.addEventListener('input', (e) => {
     const searchText = e.target.value.toLowerCase();
     const cards = document.querySelectorAll('#movie-list .movie-card');
@@ -177,14 +191,12 @@ document.getElementById('search-input')?.addEventListener('input', (e) => {
     });
 });
 
-// Өзгертуге дайындау
 function editMovie(id, title, genre, year, rating, description) {
     document.getElementById('title').value = title;
     document.getElementById('year').value = year;
     document.getElementById('rating').value = rating;
     document.getElementById('description').value = description;
     
-    // Жанрларды таңдау (қарапайым әдіс)
     const genreCheckboxes = document.querySelectorAll('.genre-cb');
     genreCheckboxes.forEach(cb => {
         cb.checked = genre.includes(cb.value);
@@ -196,7 +208,6 @@ function editMovie(id, title, genre, year, rating, description) {
     document.querySelector('.add-movie-section').scrollIntoView({ behavior: 'smooth' });
 }
 
-// Қосу немесе өзгерту (POST/PUT)
 document.getElementById('movie-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     
@@ -238,7 +249,6 @@ document.getElementById('movie-form')?.addEventListener('submit', async (e) => {
     }
 });
 
-// Өшіру (DELETE)
 async function deleteMovie(id) {
     if (!confirm('Бұл фильмді өшіруге сенімдісіз бе?')) return;
     const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
@@ -344,4 +354,5 @@ function scrollToFavorites() {
     }
 }
 
+// Бет жүктелгенде бірінші тексеру
 checkAuth();
