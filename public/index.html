@@ -4,14 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Фильмдер Каталогы</title>
+    <link rel="icon" type="image/png" href="icon.webp">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <!-- 1. ТІРКЕЛУ/КІРУ БӨЛІМІ -->
     <div id="auth-section" class="auth-container">
         <h1>🎬 Фильмдер Каталогы</h1>
-        
         <div id="auth-message" class="hidden"></div>
 
         <div class="auth-form">
@@ -24,22 +23,23 @@
         </div>
     </div>
 
-    <!-- 2. НЕГІЗГІ САЙТ (Әзірге жасырын) -->
     <div id="main-app" class="hidden">
         <header>
             <h1>🎬 Фильмдер Каталогы</h1>
+            <div style="display: flex; gap: 10px;">
+            <button onclick="scrollToFavorites()" class="logout-btn" style="background-color: #ffc107; color: #000; border: none;">❤️ Кейінірек көру</button>
             <button onclick="logoutUser()" class="logout-btn">Шығу</button>
+            </div>
         </header>
 
         <div id="message-box" class="hidden"></div>
 
         <main>
-            <!-- Форма -->
             <section class="add-movie-section">
                 <h2>Жаңа фильм қосу</h2>
                 <form id="movie-form">
                     <input type="text" id="title" placeholder="Фильм атауы" required>
-                    <!-- Жанрларды таңдау (Dropdown) -->
+                    
                      <div class="custom-select-wrapper" style="margin-bottom: 15px;">
                         <div class="custom-select" id="genre-select" onclick="toggleGenreDropdown()">
                             <span id="genre-label">Жанрды таңдаңыз...</span>
@@ -56,7 +56,6 @@
                 </form>
             </section>
 
-            <!-- Іздеу және тізім -->
              <section class="movie-list-section">
                 <div class="list-header">
                     <h2>Фильмдер тізімі</h2>
@@ -67,7 +66,7 @@
                     <!-- Фильмдер осында JS арқылы шығады -->
                     </div>
                 </section>
-                <section class="movie-list-section" style="margin-bottom: 40px;">
+                <section class="movie-list-section" id="favorites-section" style="margin-bottom: 40px;">
                     <h2 style="color: #ffc107;">❤️ Кейінірек көру</h2>
                     <div id="favorites-list" class="movie-grid">
 

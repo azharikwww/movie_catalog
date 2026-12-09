@@ -1,10 +1,6 @@
 const API_URL = '/api/movies';
 const AUTH_URL = '/api';
 
-// ==========================================
-// 1. АУТЕНТИФИКАЦИЯ (КІРУ ЖӘНЕ ТІРКЕЛУ)
-// ==========================================
-
 function showAuthMessage(text, isError = false) {
     const msgBox = document.getElementById('auth-message');
     if (!msgBox) return;
@@ -46,7 +42,6 @@ async function loginUser() {
     }
 }
 
-// Жанрларды жүктеп, тізім жасау
 async function loadGenres() {
     const res = await fetch('/api/genres');
     const genres = await res.json();
@@ -102,9 +97,6 @@ function checkAuth() {
     }
 }
 
-// ==========================================
-// 2. ФИЛЬМДЕРМЕН ЖҰМЫС (CRUD + FAVORITES)
-// ==========================================
 
 const messageBox = document.getElementById('message-box');
 
@@ -118,13 +110,11 @@ function showMessage(text, isError = false) {
 
 let editingMovieId = null;
 
-// Браузерден сүйіктілерді алу
 function getFavorites() {
     const favs = localStorage.getItem('my_favorites');
     return favs ? JSON.parse(favs) : [];
 }
 
-// Фильмдерді жүктеу және бөлу
 async function loadMovies() {
     const res = await fetch(API_URL);
     const movies = await res.json();
@@ -186,7 +176,6 @@ function toggleFavorite(id) {
     loadMovies(); // Тізімді қайта жүктеу
 }
 
-// Іздеу
 document.getElementById('search-input').addEventListener('input', (e) => {
     const searchText = e.target.value.toLowerCase();
     const cards = document.querySelectorAll('#movie-list .movie-card');
@@ -206,7 +195,7 @@ function editMovie(id, title, genre, year, rating, description) {
     
     editingMovieId = id; 
     document.querySelector('#movie-form button').textContent = "Өзгерістерді сақтау (PUT)";
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.querySelector('.add-movie-section').scrollIntoView({ behavior: 'smooth' });
 }
 
 // Қосу немесе өзгерту (POST/PUT)
@@ -269,7 +258,6 @@ async function deleteMovie(id) {
     }
 }
 
-// Пікір қалдыру функциясы
 async function addReview(movieId) {
     const author = prompt("Атыңызды жазыңыз:");
     if (!author) return;
@@ -290,16 +278,13 @@ async function addReview(movieId) {
         alert("Қате кетті!");
     }
 }
-// Пікірлерді жүктеу және шығару
 async function loadReviews() {
     const res = await fetch('/api/reviews'); // Барлық пікірлерді алу
     if (!res.ok) return;
     const reviews = await res.json();
 
-    // Алдымен барлық пікірлер контейнерлерін тазалаймыз
     document.querySelectorAll('.reviews-list').forEach(el => el.innerHTML = '');
 
-    // Әр пікірді өз фильмінің астына қоямыз
     reviews.forEach(review => {
         const container = document.querySelector(`#reviews-${review.movie_id} .reviews-list`);
         if (container) {
@@ -312,6 +297,11 @@ async function loadReviews() {
         }
     });
 }
-// Бет жүктелгенде бірінші тексеру
+function scrollToFavorites() {
+    const section = document.getElementById('favorites-section');
+    if (section) {
+        section.scrollIntoView({ behavior: 'smooth' });
+    }
+}
 checkAuth();
 loadGenres();

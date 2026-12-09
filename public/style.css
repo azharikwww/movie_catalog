@@ -1,4 +1,3 @@
-/* Негізгі баптаулар */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -7,18 +6,20 @@
 }
 
 body {
-    background-color: #141414; /* Netflix-тің қара түсі */
+    background-color: #141414;
     color: #ffffff;
     line-height: 1.6;
 }
 
-/* Жоғарғы жақ (Header) */
 header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 15px 40px;
-    background-color: #000000;
+    background-image: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('banner.jpg'); 
+    background-size: cover;
+    background-position: center;
+    height: 150px;
     position: sticky;
     top: 0;
     z-index: 100;
@@ -26,9 +27,10 @@ header {
 }
 
 header h1 {
-    color: #e50914; /* Netflix қызыл түсі */
+    color: #e50914; 
     font-size: 24px;
-    letter-spacing: 1px;
+    letter-spacing: 2px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
 }
 
 /* Шығу батырмасы */
@@ -399,7 +401,7 @@ form button:hover { background-color: #f40612; }
 }
 
 .custom-options.show {
-    display: block; /* Басылғанда ашылады */
+    display: block;
 }
 
 .option-item {
