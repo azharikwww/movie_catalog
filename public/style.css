@@ -304,6 +304,25 @@ form button:hover { background-color: #f40612; }
 #search-input:focus {
     border-color: #e50914; /* Басылғанда қызыл жиек */
 }
+/* Пікірлер бөлімінің дизайны */
+.reviews-section {
+    margin-top: 15px;
+    padding-top: 10px;
+    border-top: 1px dashed #444;
+}
+
+.reviews-section h4 {
+    font-size: 14px;
+    color: #e50914;
+    margin-bottom: 5px;
+}
+
+.reviews-list p {
+    margin-bottom: 5px;
+    padding: 5px;
+    background-color: #2a2a2a;
+    border-radius: 4px;
+}
 
 /* Телефонға бейімдеу (Мобильная версия) */
 @media (max-width: 768px) {
@@ -402,3 +421,25 @@ form button:hover { background-color: #f40612; }
     height: 18px;
     cursor: pointer;
 }
+/* Пікірлер бөлімінің мобильді нұсқасы */
+.reviews-section {
+        padding: 10px;
+        margin-top: 10px;
+    }
+
+.reviews-section h4 {
+        font-size: 13px;
+    }
+
+.reviews-list p {
+        font-size: 12px;
+        padding: 8px;
+        line-height: 1.4;
+        word-wrap: break-word; /* Ұзын сөздер экраннан шығып кетпеуі үшін */
+    }
+
+    /* Батырмалар телефонда тым кішкентай болмауы үшін */
+.actions button {
+        font-size: 12px;
+        padding: 8px;
+    }

@@ -156,6 +156,10 @@ async function loadMovies() {
                 <button class="delete-btn" onclick="deleteMovie('${movie._id}')">Өшіру</button>
                 <!-- ОСЫ ЖАҢА БАТЫРМАНЫ ҚОСЫҢЫЗ -->
                 <button style="background-color: #17a2b8; color: white;" onclick="addReview('${movie._id}')">Пікір қалдыру</button>
+                <div class="reviews-section" id="reviews-${movie._id}">
+                <h4>Пікірлер:</h4>
+                <div class="reviews-list">
+                </div>
             </div>
         `;
         
@@ -167,6 +171,7 @@ async function loadMovies() {
         
         list.appendChild(div);
     });
+    loadReviews();
 }
 
 // Сүйіктілерге қосу/өшіру
@@ -280,11 +285,33 @@ async function addReview(movieId) {
 
     if (res.ok) {
         alert("Пікіріңіз сәтті қосылды!");
+        loadReviews();
     } else {
         alert("Қате кетті!");
     }
 }
+// Пікірлерді жүктеу және шығару
+async function loadReviews() {
+    const res = await fetch('/api/reviews'); // Барлық пікірлерді алу
+    if (!res.ok) return;
+    const reviews = await res.json();
 
+    // Алдымен барлық пікірлер контейнерлерін тазалаймыз
+    document.querySelectorAll('.reviews-list').forEach(el => el.innerHTML = '');
+
+    // Әр пікірді өз фильмінің астына қоямыз
+    reviews.forEach(review => {
+        const container = document.querySelector(`#reviews-${review.movie_id} .reviews-list`);
+        if (container) {
+            const p = document.createElement('p');
+            p.style.fontSize = '13px';
+            p.style.color = '#aaa';
+            p.style.marginTop = '5px';
+            p.innerHTML = `<strong>${review.author}:</strong> ${review.text}`;
+            container.appendChild(p);
+        }
+    });
+}
 // Бет жүктелгенде бірінші тексеру
 checkAuth();
 loadGenres();
