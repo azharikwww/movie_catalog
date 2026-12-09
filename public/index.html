@@ -9,6 +9,7 @@
 </head>
 <body>
 
+    <!-- 1. ТІРКЕЛУ/КІРУ БӨЛІМІ -->
     <div id="auth-section" class="auth-container">
         <h1>🎬 Фильмдер Каталогы</h1>
         <div id="auth-message" class="hidden"></div>
@@ -17,38 +18,44 @@
             <h2>Жүйеге кіру</h2>
             <input type="text" id="auth-username" placeholder="Логин" required>
             <input type="password" id="auth-password" placeholder="Құпия сөз" required>
+            <!-- Админ коды өрісі -->
             <input type="text" id="auth-admin-code" placeholder="Админ коды (тек әкімшілер үшін)">
+            
             <button onclick="loginUser()">Кіру (Login)</button>
             <button onclick="registerUser()" class="register-btn">Тіркелу (Register)</button>
         </div>
     </div>
 
+    <!-- 2. НЕГІЗГІ САЙТ (Әзірге жасырын) -->
     <div id="main-app" class="hidden">
         <header>
             <h1>🎬 Фильмдер Каталогы</h1>
             <div style="display: flex; gap: 10px;">
-            <button onclick="scrollToFavorites()" class="logout-btn" style="background-color: #ffc107; color: #000; border: none;">❤️ Кейінірек көру</button>
-            <button onclick="logoutUser()" class="logout-btn">Шығу</button>
+                <button onclick="scrollToFavorites()" class="logout-btn" style="background-color: #ffc107; color: #000; border: none;">❤️ Кейінірек көру</button>
+                <button onclick="logoutUser()" class="logout-btn">Шығу</button>
             </div>
         </header>
 
         <div id="message-box" class="hidden"></div>
 
         <main>
-            <section class="add-movie-section">
+            <!-- Жаңа фильм қосу формасы (ТЕК АДМИНГЕ КӨРІНЕДІ) -->
+            <section class="add-movie-section hidden" id="admin-panel">
                 <h2>Жаңа фильм қосу</h2>
                 <form id="movie-form">
                     <input type="text" id="title" placeholder="Фильм атауы" required>
                     
-                     <div class="custom-select-wrapper" style="margin-bottom: 15px;">
+                    <!-- Жанрларды таңдау (Dropdown) -->
+                    <div class="custom-select-wrapper" style="margin-bottom: 15px;">
                         <div class="custom-select" id="genre-select" onclick="toggleGenreDropdown()">
                             <span id="genre-label">Жанрды таңдаңыз...</span>
                             <span class="arrow">▼</span>
                         </div>
                         <div class="custom-options" id="genre-options">
-
+                            <!-- Жанрлар JS арқылы осында шығады -->
                         </div>
                     </div>
+
                     <input type="number" id="year" placeholder="Шыққан жылы" required>
                     <input type="number" id="rating" placeholder="Рейтинг (1-10)">
                     <textarea id="description" placeholder="Сипаттамасы"></textarea>
@@ -56,22 +63,25 @@
                 </form>
             </section>
 
-             <section class="movie-list-section">
+            <!-- Кейінірек көру тізімі -->
+            <section class="movie-list-section" id="favorites-section" style="margin-bottom: 40px;">
+                <h2 style="color: #ffc107;">❤️ Кейінірек көру</h2>
+                <div id="favorites-list" class="movie-grid">
+                    <!-- Сүйікті фильмдер осында шығады -->
+                </div>
+            </section>
+
+            <!-- Негізгі фильмдер тізімі -->
+            <section class="movie-list-section">
                 <div class="list-header">
                     <h2>Фильмдер тізімі</h2>
                     <input type="text" id="search-input" placeholder="Фильм атын іздеу...">
                 </div>
                 
                 <div id="movie-list" class="movie-grid">
-                  
-                    </div>
-                </section>
-                <section class="movie-list-section" id="favorites-section" style="margin-bottom: 40px;">
-                    <h2 style="color: #ffc107;">❤️ Кейінірек көру</h2>
-                    <div id="favorites-list" class="movie-grid">
-
-                    </div>
-                </section>
+                    <!-- Фильмдер осында JS арқылы шығады -->
+                </div>
+            </section>
         </main>
     </div>
 
