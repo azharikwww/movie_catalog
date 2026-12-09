@@ -2,7 +2,7 @@ const API_URL = '/api/movies';
 const AUTH_URL = '/api';
 
 // ==========================================
-// 1. АУТЕНТИФИКАЦИЯ (КІРУ ЖӘНЕ ТІРКЕЛУ)
+// 1. АУТЕНТИФИКАЦИЯ
 // ==========================================
 
 function showAuthMessage(text, isError = false) {
@@ -17,8 +17,7 @@ function showAuthMessage(text, isError = false) {
 async function registerUser() {
     const username = document.getElementById('auth-username').value;
     const password = document.getElementById('auth-password').value;
-    const adminCodeInput = document.getElementById('auth-admin-code');
-    const adminCode = adminCodeInput ? adminCodeInput.value : '';
+    const adminCode = document.getElementById('auth-admin-code').value;
 
     if (!username || !password) return showAuthMessage("Логин мен құпия сөзді толтырыңыз", true);
 
@@ -31,7 +30,7 @@ async function registerUser() {
     
     if (res.ok) {
         showAuthMessage(data.message);
-        if (adminCodeInput) adminCodeInput.value = '';
+        document.getElementById('auth-admin-code').value = '';
     } else {
         showAuthMessage(data.error, true);
     }
@@ -71,12 +70,12 @@ function checkAuth() {
         document.getElementById('auth-section').classList.add('hidden');
         document.getElementById('main-app').classList.remove('hidden');
         
-        // Форма тек АДМИНГЕ көрінеді
+        // Форманы тек АДМИНГЕ көрсету
         const adminPanel = document.getElementById('admin-panel');
         if (role === 'admin') {
-            if(adminPanel) adminPanel.classList.remove('hidden');
+            adminPanel.classList.remove('hidden');
         } else {
-            if(adminPanel) adminPanel.classList.add('hidden');
+            adminPanel.classList.add('hidden');
         }
         
         loadMovies(); 
@@ -88,7 +87,7 @@ function checkAuth() {
 }
 
 // ==========================================
-// 2. ФИЛЬМДЕРМЕН ЖҰМЫС (CRUD + FAVORITES)
+// 2. ФИЛЬМДЕР (CRUD + FAVORITES)
 // ==========================================
 
 const messageBox = document.getElementById('message-box');
@@ -108,7 +107,6 @@ function getFavorites() {
     return favs ? JSON.parse(favs) : [];
 }
 
-// Фильмдерді жүктеу
 async function loadMovies() {
     const role = localStorage.getItem('userRole');
     const res = await fetch(API_URL);
@@ -128,12 +126,10 @@ async function loadMovies() {
         const isFav = favIds.includes(movie._id);
         const heartIcon = isFav ? '❤️' : '🤍';
 
-        // Барлығына ортақ «Пікір қалдыру» батырмасы
-        let actionButtons = `
-            <button style="background-color: #17a2b8; color: white;" onclick="addReview('${movie._id}')">Пікір қалдыру</button>
-        `;
+        // Пікір қалдыру батырмасы барлығына
+        let actionButtons = `<button style="background-color: #17a2b8; color: white;" onclick="addReview('${movie._id}')">Пікір қалдыру</button>`;
 
-        // Егер АДМИН болса, қосымша «Өзгерту» және «Өшіру» батырмаларын қосамыз
+        // Тек админге өзгерту/өшіру
         if (role === 'admin') {
             actionButtons += `
                 <button class="edit-btn" onclick="editMovie('${movie._id}', '${movie.title}', '${movie.genre}', '${movie.year}', '${movie.rating}', '${movie.description || ''}')">Өзгерту</button>
@@ -149,11 +145,7 @@ async function loadMovies() {
             <p><strong>Жанры:</strong> ${movie.genre}</p>
             <p><strong>Рейтинг:</strong> ⭐ ${movie.rating || 0}/10</p>
             <p>${movie.description || ''}</p>
-            
-            <div class="actions">
-                ${actionButtons}
-            </div>
-            
+            <div class="actions">${actionButtons}</div>
             <div class="reviews-section" id="reviews-${movie._id}">
                 <h4>Пікірлер:</h4>
                 <div class="reviews-list"></div>
@@ -173,11 +165,8 @@ async function loadMovies() {
 
 function toggleFavorite(id) {
     let favs = getFavorites();
-    if (favs.includes(id)) {
-        favs = favs.filter(favId => favId !== id);
-    } else {
-        favs.push(id);
-    }
+    if (favs.includes(id)) favs = favs.filter(favId => favId !== id);
+    else favs.push(id);
     localStorage.setItem('my_favorites', JSON.stringify(favs));
     loadMovies();
 }
@@ -265,7 +254,7 @@ async function deleteMovie(id) {
 }
 
 // ==========================================
-// 3. ЖАНРЛАР (ЧЕКБОКСТАР)
+// 3. ЖАНРЛАР
 // ==========================================
 
 async function loadGenres() {
@@ -303,20 +292,19 @@ window.onclick = function(event) {
 }
 
 // ==========================================
-// 4. ПІКІРЛЕР (REVIEWS)
+// 4. ПІКІРЛЕР
 // ==========================================
 
 async function addReview(movieId) {
     const author = prompt("Атыңызды жазыңыз:");
     if (!author) return;
-    
     const text = prompt("Пікіріңізді жазыңыз:");
     if (!text) return;
 
     const res = await fetch('/api/reviews', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ movie_id: movieId, author: author, text: text, rating: 5 })
+        body: JSON.stringify({ movie_id: movieId, author, text, rating: 5 })
     });
 
     if (res.ok) {
@@ -331,9 +319,7 @@ async function loadReviews() {
     const res = await fetch('/api/reviews');
     if (!res.ok) return;
     const reviews = await res.json();
-
     document.querySelectorAll('.reviews-list').forEach(el => el.innerHTML = '');
-
     reviews.forEach(review => {
         const container = document.querySelector(`#reviews-${review.movie_id} .reviews-list`);
         if (container) {
@@ -349,10 +335,8 @@ async function loadReviews() {
 
 function scrollToFavorites() {
     const section = document.getElementById('favorites-section');
-    if (section) {
-        section.scrollIntoView({ behavior: 'smooth' });
-    }
+    if (section) section.scrollIntoView({ behavior: 'smooth' });
 }
 
-// Бет жүктелгенде бірінші тексеру
+// Бет жүктелгенде
 checkAuth();

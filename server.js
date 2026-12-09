@@ -4,21 +4,22 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const cors = require('cors');
 const path = require('path');
-const { type } = require('os');
 
 const app = express();
 app.use(express.json());
 app.use(cors());
 app.use(express.static(path.join(__dirname, 'public')));
 
+// 1. ДЕРЕКҚОРҒА ҚОСЫЛУ
 mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/movieDB')
   .then(() => console.log('MongoDB-ға сәтті қосылды'))
   .catch(err => console.log('Дерекқорға қосылу қатесі:', err.message));
 
+// 2. СХЕМАЛАР
 const userSchema = new mongoose.Schema({
     username: { type: String, required: true, unique: true },
     password: { type: String, required: true },
-    role: {type: String, default:'user'}
+    role: { type: String, default: 'user' }
 });
 const User = mongoose.model('User', userSchema);
 
@@ -45,9 +46,10 @@ const reviewSchema = new mongoose.Schema({
 });
 const Review = mongoose.model('Review', reviewSchema);
 
+// 3. АУТЕНТИФИКАЦИЯ
 app.post('/api/register', async (req, res) => {
     try {
-        const { username, password, adminCode } = req.body; // adminCode-ты қосамыз
+        const { username, password, adminCode } = req.body;
         if (!username || !password) return res.status(400).json({ error: "Бос өрістерді толтырыңыз" });
 
         let role = 'user';
@@ -72,7 +74,7 @@ app.post('/api/login', async (req, res) => {
         if (!user) return res.status(400).json({ error: "Қолданушы табылмады" });
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) return res.status(400).json({ error: "Құпия сөз қате" });
-        res.json({ message: "Сәтті кірдіңіз!", userId: user._id });
+        res.json({ message: "Сәтті кірдіңіз!", userId: user._id, role: user.role });
     } catch (err) {
         res.status(500).json({ error: "Сервер қатесі" });
     }
@@ -139,7 +141,6 @@ app.post('/api/genres', async (req, res) => {
 });
 
 // 6. ПІКІРЛЕР
-// Барлық пікірлерді алу (script.js үшін)
 app.get('/api/reviews', async (req, res) => {
     try {
         const reviews = await Review.find();
@@ -149,17 +150,6 @@ app.get('/api/reviews', async (req, res) => {
     }
 });
 
-// Белгілі бір фильмнің пікірлерін алу
-app.get('/api/reviews/:movie_id', async (req, res) => {
-    try {
-        const reviews = await Review.find({ movie_id: req.params.movie_id });
-        res.json(reviews);
-    } catch (err) {
-        res.status(500).json({ error: "Пікірлерді алу қатесі" });
-    }
-});
-
-// Жаңа пікір қосу
 app.post('/api/reviews', async (req, res) => {
     try {
         const { movie_id, author, text, rating } = req.body;
