@@ -33,7 +33,6 @@ header h1 {
     text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
 }
 
-/* Шығу батырмасы */
 .logout-btn {
     background-color: transparent;
     color: #fff;
@@ -49,7 +48,6 @@ header h1 {
     color: #000;
 }
 
-/* Хабарламалар */
 #message-box {
     padding: 15px;
     margin: 20px 40px;
@@ -61,14 +59,12 @@ header h1 {
 #message-box.error { background-color: #dc3545; color: white; }
 .hidden { display: none !important; }
 
-/* Негізгі бөлім */
 main {
     padding: 20px 40px;
     max-width: 1200px;
     margin: 0 auto;
 }
 
-/* Форма бөлімі */
 .add-movie-section {
     background: #1f1f1f;
     padding: 25px;
@@ -100,7 +96,7 @@ form input, form textarea {
 }
 
 form textarea {
-    grid-column: span 2; /* Текст алаңы екі бағанды алады */
+    grid-column: span 2; 
     resize: vertical;
 }
 
@@ -119,7 +115,6 @@ form button {
 
 form button:hover { background-color: #f40612; }
 
-/* Іздеу және фильмдер тізімі */
 .movie-list-section h2 {
     color: #fff;
     margin-bottom: 15px;

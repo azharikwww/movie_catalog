@@ -56,13 +56,9 @@ async function loadGenres() {
         container.appendChild(div);
     });
 }
-
-// Тізімді ашу/жабу
 function toggleGenreDropdown() {
     document.getElementById('genre-options').classList.toggle('show');
 }
-
-// Таңдалған жанрлардың атын көрсету
 function updateGenreLabel() {
     const selected = Array.from(document.querySelectorAll('.genre-cb:checked')).map(cb => cb.value);
     const label = document.getElementById('genre-label');
@@ -73,7 +69,6 @@ function updateGenreLabel() {
     }
 }
 
-// Сайттың басқа жерін басқанда тізімді жабу
 window.onclick = function(event) {
     if (!event.target.closest('.custom-select-wrapper')) {
         document.getElementById('genre-options').classList.remove('show');
@@ -198,11 +193,9 @@ function editMovie(id, title, genre, year, rating, description) {
     document.querySelector('.add-movie-section').scrollIntoView({ behavior: 'smooth' });
 }
 
-// Қосу немесе өзгерту (POST/PUT)
 document.getElementById('movie-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     
-    // Таңдалған жанрларды жинау
     const selectedGenres = Array.from(document.querySelectorAll('.genre-cb:checked')).map(cb => cb.value);
 
     const movieData = {
@@ -246,8 +239,6 @@ async function deleteMovie(id) {
     const data = await res.json();
     if (res.ok) {
         showMessage(data.message);
-        
-        // Егер өшірілген фильм сүйіктілерде болса, оны да өшіреміз
         let favs = getFavorites();
         if (favs.includes(id)) {
             favs = favs.filter(favId => favId !== id);

@@ -10,12 +10,10 @@ app.use(express.json());
 app.use(cors());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// 1. ДЕРЕКҚОРҒА ҚОСЫЛУ
 mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/movieDB')
   .then(() => console.log('MongoDB-ға сәтті қосылды'))
   .catch(err => console.log('Дерекқорға қосылу қатесі:', err.message));
 
-// 2. СХЕМАЛАР (Кестелер)
 const userSchema = new mongoose.Schema({
     username: { type: String, required: true, unique: true },
     password: { type: String, required: true }
@@ -45,7 +43,6 @@ const reviewSchema = new mongoose.Schema({
 });
 const Review = mongoose.model('Review', reviewSchema);
 
-// 3. АУТЕНТИФИКАЦИЯ
 app.post('/api/register', async (req, res) => {
     try {
         const { username, password } = req.body;
