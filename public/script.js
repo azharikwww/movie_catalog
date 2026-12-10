@@ -1,9 +1,6 @@
 const API_URL = '/api/movies';
 const AUTH_URL = '/api';
 
-// ==========================================
-// 1. АУТЕНТИФИКАЦИЯ
-// ==========================================
 
 function showAuthMessage(text, isError = false) {
     const msgBox = document.getElementById('auth-message');
@@ -70,7 +67,6 @@ function checkAuth() {
         document.getElementById('auth-section').classList.add('hidden');
         document.getElementById('main-app').classList.remove('hidden');
         
-        // Форманы тек АДМИНГЕ көрсету
         const adminPanel = document.getElementById('admin-panel');
         if (role === 'admin') {
             adminPanel.classList.remove('hidden');
@@ -86,9 +82,6 @@ function checkAuth() {
     }
 }
 
-// ==========================================
-// 2. ФИЛЬМДЕР (CRUD + FAVORITES)
-// ==========================================
 
 const messageBox = document.getElementById('message-box');
 
@@ -126,10 +119,8 @@ async function loadMovies() {
         const isFav = favIds.includes(movie._id);
         const heartIcon = isFav ? '❤️' : '🤍';
 
-        // Пікір қалдыру батырмасы барлығына
         let actionButtons = `<button style="background-color: #17a2b8; color: white;" onclick="addReview('${movie._id}')">Пікір қалдыру</button>`;
 
-        // Тек админге өзгерту/өшіру
         if (role === 'admin') {
             actionButtons += `
                 <button class="edit-btn" onclick="editMovie('${movie._id}', '${movie.title}', '${movie.genre}', '${movie.year}', '${movie.rating}', '${movie.description || ''}')">Өзгерту</button>
